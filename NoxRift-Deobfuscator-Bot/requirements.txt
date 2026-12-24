@@ -1,3 +1,6 @@
 discord.py>=2.4.0,<3.0.0
 python-dotenv>=1.0.1,<2.0.0
 aiohttp>=3.9.0,<4.0.0
+# Optional static deobfuscation engines (MIT; pinned upstream revisions)
+unprom @ git+https://github.com/yennylol/unprom.git@d37b9d97746160359fb68dbdbb5213317403e669
+wad-deobf @ git+https://github.com/AnnonyA/WAD-deobf.git@2b6c4abf16ace08f65bc73c64e83774477baba29
