@@ -69,24 +69,31 @@ def analyze_code(source: str, lang: str) -> dict:
 
 
 def _decode_base64_literals(source: str) -> tuple[str, int]:
-    # Only decodes obvious, quoted Base64 literals passed to common decode functions.
+    # Decode only explicit Base64 decoder calls or clearly named Base64 variables.
     patterns = [
         re.compile(r"""(?:atob|Buffer\.from)\s*\(\s*(['"])([A-Za-z0-9+/]{12,}={0,2})\1(?:\s*,\s*['"]base64['"])?\s*\)"""),
+        re.compile(r"""(?P<prefix>\b(?:local\s+)?[A-Za-z_]\w*(?:base64|b64|encoded)[A-Za-z_0-9]*\s*=\s*)(?P<quote>['"])(?P<token>[A-Za-z0-9+/]{8,}={0,2})(?P=quote)""", re.I),
     ]
     count = 0
+
     def repl(m):
         nonlocal count
-        token = m.group(2)
+        token = m.group(2) if m.lastindex and m.lastindex >= 2 and m.group(2) else m.group("token")
         try:
-            decoded = base64.b64decode(token, validate=True).decode("utf-8")
+            decoded_bytes = base64.b64decode(token, validate=True)
+            decoded = decoded_bytes.decode("utf-8")
             if any(ord(c) < 9 or 13 < ord(c) < 32 for c in decoded):
                 return m.group(0)
             count += 1
-            return json.dumps(decoded, ensure_ascii=False)
+            replacement = json.dumps(decoded, ensure_ascii=False)
+            if "prefix" in m.groupdict():
+                return m.group("prefix") + replacement
+            return replacement
         except (binascii.Error, UnicodeDecodeError, ValueError):
             return m.group(0)
-    for p in patterns:
-        source = p.sub(repl, source)
+
+    for pattern in patterns:
+        source = pattern.sub(repl, source)
     return source, count
 
 
