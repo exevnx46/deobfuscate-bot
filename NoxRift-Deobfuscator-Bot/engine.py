@@ -78,7 +78,7 @@ def _decode_base64_literals(source: str) -> tuple[str, int]:
 
     def repl(m):
         nonlocal count
-        token = m.group(2) if m.lastindex and m.lastindex >= 2 and m.group(2) else m.group("token")
+        token = m.group("token") if "token" in m.groupdict() else m.group(2)
         try:
             decoded_bytes = base64.b64decode(token, validate=True)
             decoded = decoded_bytes.decode("utf-8")
