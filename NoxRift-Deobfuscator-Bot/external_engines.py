@@ -98,8 +98,8 @@ async def _run_moonveil(source: str, timeout: int) -> tuple[str | None, str]:
         if not result.strip() or result == source:
             return None, "لم ينتج MoonVeil تحويلاً فعلياً."
         return result, (
-            "أنتج MoonVeil 2.0.26 مصدراً قابلاً للتحليل النحوي "
-            "(recovered_unverified). لم يتم إثبات التكافؤ وقت التشغيل."
+            "نجح محرك MoonVeil 2.0.26 في إنتاج مصدر بحالة "
+            "recovered_unverified؛ لم يتم إثبات التكافؤ وقت التشغيل."
         )
 
 
