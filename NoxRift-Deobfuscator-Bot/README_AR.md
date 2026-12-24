@@ -50,3 +50,10 @@
 - الأوامر لا تظهر: انتظر قليلاً أو أعد تشغيل البوت؛ أوامر التطبيق قد تحتاج وقتاً لتنتشر.
 - `PrivilegedIntentsRequired`: لا تفعّل Message Content Intent؛ المشروع يستخدم Slash Commands ولا يحتاجه.
 - لا يوجد `py`: ثبّت Python وأعد فتح نافذة الطرفية.
+
+
+## محركات فك التشويش المتخصصة
+
+أضيفت محركات اختيارية حقيقية لـ **Prometheus/Vmify** عبر `unprom` و**WeAreDevs WAD** عبر `wad-deobf`. ثبّت الاعتماديات باستخدام `python -m pip install -r requirements.txt`. التفاصيل والحدود في [دليل المحركات](ENGINE_SETUP_AR.md)، وإشعارات المصدر في [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). المحركات لا تدعم كل نسخة أو كل عينة، ولا يتم تشغيل السكربت أثناء التحليل.
+
+أضيف أيضاً محركاً متخصصاً لبصمات **Luraph** المحددة عبر `luraph-deobfuscator-updated` (Alpha، v0.2.0). يتطلب Java 8+ لمسار Luraph. هذا لا يعني دعم جميع إصدارات Luraph؛ إذا لم يتعرف المحرك على البنية أو فشل، سيظهر ذلك بدلاً من ادعاء نجاح غير حقيقي.

@@ -184,3 +184,33 @@ async def deobfuscate_code(source: str, lang: str, ai_enabled: bool = False) -> 
         notes.append("لم يتم العثور على تحويل آمن معروف. قد يتطلب هذا النوع تحليل VM أو أدوات متخصصة.")
     notes.append("لم يتم تشغيل السكربت مطلقاً؛ جميع المعالجات نصية فقط.")
     return clean_code(output, lang), notes
+
+
+# Optional specialist engines. Kept behind a narrow adapter so an unavailable or
+# unsupported engine never produces a fabricated "success" result.
+_basic_deobfuscate_code = deobfuscate_code
+
+
+async def deobfuscate_code(source: str, lang: str, ai_enabled: bool = False) -> Tuple[str, list[str]]:
+    if lang in ("Lua", "Luau"):
+        try:
+            from external_engines import detect_engine, run_engine
+            engine_key, engine_label = detect_engine(source)
+            if engine_key:
+                specialized, engine_note = await run_engine(source, engine_key)
+                if specialized is not None and specialized.strip() and specialized != source:
+                    notes = [
+                        f"تم التعرف على بنية {engine_label}.",
+                        engine_note,
+                        "لم يتم تشغيل السكربت؛ تمت المعالجة بواسطة محلل ثابت.",
+                    ]
+                    return clean_code(specialized, lang), notes
+                fallback, notes = await _basic_deobfuscate_code(source, lang, ai_enabled)
+                notes.insert(0, f"تم التعرف على {engine_label}، لكن المحرك المتخصص لم ينتج تحويلاً؛ {engine_note}")
+                return fallback, notes
+        except Exception as exc:
+            # Preserve the existing safe pipeline if an optional adapter fails.
+            fallback, notes = await _basic_deobfuscate_code(source, lang, ai_enabled)
+            notes.insert(0, f"تعذر تشغيل المحرك المتخصص: {type(exc).__name__}: {exc}")
+            return fallback, notes
+    return await _basic_deobfuscate_code(source, lang, ai_enabled)

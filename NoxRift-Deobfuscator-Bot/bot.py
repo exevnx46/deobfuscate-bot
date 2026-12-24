@@ -132,7 +132,7 @@ async def deobfuscate(interaction: discord.Interaction, file: discord.Attachment
 
         note_text = "\n".join(f"• {n}" for n in notes) or "اكتملت التحويلات الآمنة الأساسية."
         changed_successfully = any(
-            note.startswith(("تم فك ", "تم تحويل ", "تمت إضافة مراجعة AI"))
+            note.startswith(("تم فك ", "تم تحويل ", "تمت إضافة مراجعة AI", "نجح محرك "))
             for note in notes
         )
         success_color = 0x2ECC71 if changed_successfully else 0xE74C3C
