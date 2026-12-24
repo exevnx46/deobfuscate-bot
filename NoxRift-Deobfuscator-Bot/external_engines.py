@@ -13,6 +13,12 @@ ENGINE_TIMEOUT = int(os.getenv("ENGINE_TIMEOUT_SECONDS", "45"))
 def detect_engine(source: str) -> tuple[str | None, str | None]:
     """Recognize only explicit or conservative structural signatures."""
     text = source[:2_000_000]
+    luraph = re.search(
+        r"\bLuraph(?:\s+Obfuscator)?\s+v?\d+(?:\.\d+)*\b|\bLPH_(?:ENCSTR|ENCFUNC|CRASH)\s*\(",
+        text, re.I,
+    )
+    if luraph:
+        return "luraph", "Luraph (fingerprinted formats)"
     wad_explicit = re.search(r"\b(?:WeAreDevs|WAD[-_ ]?deobf|WAD\s*v?1\.0)\b", text, re.I)
     wad_shape = (
         re.search(r"\bbit32\.", text)
@@ -46,8 +52,12 @@ async def _run_cli(command: list[str], timeout: int) -> tuple[int, str, str]:
 
 
 async def run_engine(source: str, engine: str) -> tuple[str | None, str]:
-    """Run an installed static CLI. No shell and no execution of submitted Lua."""
-    command_name = {"wad": "wad-deobf", "unprom": "unprom", "luraph": "luraph-obfuscator"}.get(engine)
+    """Run an installed CLI without shell expansion or direct Lua execution."""
+    command_name = {
+        "wad": "wad-deobf",
+        "unprom": "unprom",
+        "luraph": "luraph-obfuscator",
+    }.get(engine)
     executable = shutil.which(command_name) if command_name else None
     if not executable:
         return None, f"محرك {engine} غير مثبت؛ ثبّت الاعتماديات من requirements.txt."
@@ -55,7 +65,7 @@ async def run_engine(source: str, engine: str) -> tuple[str | None, str]:
         root = Path(temp)
         input_path, output_path = root / "input.lua", root / "output.lua"
         input_path.write_text(source, encoding="utf-8")
-        if engine == "wad":
+        if engine in ("wad", "luraph"):
             args = [executable, str(input_path), "-o", str(output_path)]
         elif engine == "unprom":
             args = [executable, str(input_path), "-o", str(output_path), "--devirt", "lift"]
@@ -63,11 +73,9 @@ async def run_engine(source: str, engine: str) -> tuple[str | None, str]:
             return None, "محرك غير معروف."
         code, stdout, stderr = await _run_cli(args, ENGINE_TIMEOUT)
         if code != 0:
-            detail = (stderr or stdout).strip()[:700]
-            return None, f"فشل المحرك (exit {code}). {detail}"
+            return None, f"فشل المحرك (exit {code}). {(stderr or stdout).strip()[:700]}"
         if not output_path.is_file():
-            detail = (stderr or stdout).strip()[:700]
-            return None, f"لم يُنتج المحرك ملفاً. {detail}"
+            return None, f"لم يُنتج المحرك ملفاً. {(stderr or stdout).strip()[:700]}"
         raw = output_path.read_bytes()
         if not raw or len(raw) > MAX_ENGINE_OUTPUT:
             return None, "الناتج فارغ أو تجاوز حد حجم الناتج."
@@ -81,5 +89,8 @@ async def run_engine(source: str, engine: str) -> tuple[str | None, str]:
 
 
 def available_engines() -> dict[str, bool]:
-    return {"wad": shutil.which("wad-deobf") is not None,
-            "unprom": shutil.which("unprom") is not None}
+    return {
+        "wad": shutil.which("wad-deobf") is not None,
+        "unprom": shutil.which("unprom") is not None,
+        "luraph": shutil.which("luraph-obfuscator") is not None,
+    }
