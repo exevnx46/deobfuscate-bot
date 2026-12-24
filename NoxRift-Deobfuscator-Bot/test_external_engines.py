@@ -14,7 +14,7 @@ class SpecialistEngineTests(unittest.TestCase):
         self.assertIn("Luraph", label)
 
     def test_detects_luraph_macro(self):
-        self.assertEqual(detect_engine("local x = LPH_ENCSTR(\"abc\")")[0], "luraph")
+        self.assertEqual(detect_engine('local x = LPH_ENCSTR("abc")')[0], "luraph")
 
     def test_detects_wad_marker(self):
         key, label = detect_engine("-- WeAreDevs WAD v1.0.0")
@@ -25,7 +25,8 @@ class SpecialistEngineTests(unittest.TestCase):
         self.assertEqual(detect_engine("local x = custom_vm_dispatch()"), (None, None))
 
     def test_engine_status_is_boolean(self):
-        self.assertEqual(set(available_engines()), {"wad", "unprom", "luraph"})\n        self.assertTrue(all(isinstance(v, bool) for v in available_engines().values()))
+        self.assertEqual(set(available_engines()), {"wad", "unprom", "luraph"})
+        self.assertTrue(all(isinstance(v, bool) for v in available_engines().values()))
 
 
 if __name__ == "__main__":
