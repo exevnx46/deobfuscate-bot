@@ -12,10 +12,15 @@ NoxRift can optionally integrate the following external command-line projects. T
 - License: MIT
 - Pinned revision: 2b6c4abf16ace08f65bc73c64e83774477baba29
 
-Their upstream license files apply to their respective packages. Keep these notices and upstream license texts available when redistributing installed packages.
-
 ## luraph-deobfuscator-updated
 - Source: https://github.com/tonybolivar/luraph-deobfuscator-updated
 - Version: 0.2.0 (commit `150772edf1e77576f762d7ecee202f025155ab3b`)
 - License: MIT
 - Includes upstream `unluac` JAR; see the upstream `THIRD_PARTY.md` and bundled `UNLUAC-LICENSE.txt` for its separate notice.
+
+## MoonVeil Profile Toolkit
+- Source: https://github.com/Nonition/MoonveilDeobfuscator
+- Version: 0.1.0 (commit `f2fcc68bae5b9cfbab92cd58a722db3eabccdf50`)
+- License: MIT for original toolkit code; bundled parser has a separate license notice.
+- Runtime requirement: Python 3.10+ and Node.js 18+.
+- Scope: MoonVeil 2.0.26 profile family only; experimental and not runtime-equivalence certified.
