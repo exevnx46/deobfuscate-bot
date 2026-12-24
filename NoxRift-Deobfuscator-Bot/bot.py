@@ -49,7 +49,11 @@ async def get_source(interaction: discord.Interaction, attachment: discord.Attac
 
 
 async def send_result(interaction: discord.Interaction, content: str, filename: str, summary: str, color: int = 0xB91C1C, prefix: str = "Deobfuscated by NoxRift\nhttps://discord.gg/35RgDFXAV\n\n"):
-    content = content[:MAX_OUTPUT]
+    if len(content) > MAX_OUTPUT:
+        raise ValueError(
+            f"الناتج أكبر من حد الإرسال الحالي ({MAX_OUTPUT:,} حرف). "
+            "ارفع MAX_OUTPUT_CHARS في ملف .env ثم أعد المحاولة؛ لم يتم اقتطاع السكربت."
+        )
     data = discord.File(fp=__import__("io").BytesIO(content.encode("utf-8")), filename=filename)
     embed = discord.Embed(title="NoxRift Deobfuscator", description=prefix + summary[:4000], color=color)
     await interaction.followup.send(embed=embed, file=data, ephemeral=True)
@@ -124,26 +128,14 @@ async def deobfuscate(interaction: discord.Interaction, file: discord.Attachment
     try:
         source, name = await get_source(interaction, file, code)
         lang = detect_language(source, name)
-        # Handle simple Base64 strings directly for better results
-        if "base64Encoded" in source:
-            try:
-                import base64
-                # Search for the string value inside quotes
-                match = re.search(r'["\']([A-Za-z0-9+/=]{4,})["\']', source)
-                if match:
-                    encoded = match.group(1)
-                    decoded = base64.b64decode(encoded).decode('utf-8', errors='replace')
-                    output = decoded
-                    notes = ["تم فك ترميز Base64 بنجاح."]
-                else:
-                    output, notes = await deobfuscate_code(source, lang, ai_enabled=AI_ENABLED)
-            except Exception:
-                output, notes = await deobfuscate_code(source, lang, ai_enabled=AI_ENABLED)
-        else:
-            output, notes = await deobfuscate_code(source, lang, ai_enabled=AI_ENABLED)
+        output, notes = await deobfuscate_code(source, lang, ai_enabled=AI_ENABLED)
 
         note_text = "\n".join(f"• {n}" for n in notes) or "اكتملت التحويلات الآمنة الأساسية."
-        success_color = 0x2ECC71 if notes else 0xE74C3C
+        changed_successfully = any(
+            note.startswith(("تم فك ", "تم تحويل ", "تمت إضافة مراجعة AI"))
+            for note in notes
+        )
+        success_color = 0x2ECC71 if changed_successfully else 0xE74C3C
         await send_result(interaction, output, safe_name(name, Path(name).suffix or ".txt"),
                           f"اللغة: {lang}\n{note_text}\n\nتنبيه: النتيجة تقريبية؛ راجعها يدوياً قبل استخدامها.", success_color)
     except Exception as e:
