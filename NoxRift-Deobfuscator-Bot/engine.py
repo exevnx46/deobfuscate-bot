@@ -29,13 +29,13 @@ def detect_obfuscation(source: str, lang: str) -> dict:
     signals = []
     patterns = [
         (r"\\x[0-9a-fA-F]{2}|\\u[0-9a-fA-F]{4}", "تسلسلات هروب hex/unicode"),
-        (r"\\b(atob|btoa)\\s*\\(", "ترميز Base64 في JavaScript"),
-        (r"\\b(loadstring|load)\\s*\\(", "تحميل أو تنفيذ نص ديناميكي (Lua)"),
-        (r"\\b(eval|Function)\\s*\\(", "تقييم ديناميكي للكود"),
-        (r"\\b(ord|chr)\\s*\\(", "تحويلات أحرف قد تُستخدم لإخفاء النصوص"),
-        (r"\\b(_0x[a-fA-F0-9]{3,}|\\bl\\s*\\[\\s*['\\\"])", "أسماء متغيرات أو فهارس غير واضحة"),
-        (r"\\b(base64|b64decode|fromCharCode)\\b", "مؤشرات ترميز أو إعادة بناء نص"),
-        (r"\\bwhile\\s+true\\s+do\\b|\\bwhile\\s*\\(\\s*!!\\[\\]\\s*\\)", "حلقة تحكم غير معتادة"),
+        (r"\b(atob|btoa)\s*\(", "ترميز Base64 في JavaScript"),
+        (r"\b(loadstring|load)\s*\(", "تحميل أو تنفيذ نص ديناميكي (Lua)"),
+        (r"\b(eval|Function)\s*\(", "تقييم ديناميكي للكود"),
+        (r"\b(ord|chr)\s*\(", "تحويلات أحرف قد تُستخدم لإخفاء النصوص"),
+        (r"\b(_0x[a-fA-F0-9]{3,}|\bl\s*\[\s*['\"])", "أسماء متغيرات أو فهارس غير واضحة"),
+        (r"\b(base64|b64decode|fromCharCode)\b", "مؤشرات ترميز أو إعادة بناء نص"),
+        (r"\bwhile\s+true\s+do\b|\bwhile\s*\(\s*!!\[\]\s*\)", "حلقة تحكم غير معتادة"),
     ]
     for pattern, label in patterns:
         if re.search(pattern, source, re.I):
