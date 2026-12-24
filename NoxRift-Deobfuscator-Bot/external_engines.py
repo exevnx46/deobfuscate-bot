@@ -47,7 +47,7 @@ async def _run_cli(command: list[str], timeout: int) -> tuple[int, str, str]:
 
 async def run_engine(source: str, engine: str) -> tuple[str | None, str]:
     """Run an installed static CLI. No shell and no execution of submitted Lua."""
-    command_name = {"wad": "wad-deobf", "unprom": "unprom"}.get(engine)
+    command_name = {"wad": "wad-deobf", "unprom": "unprom", "luraph": "luraph-obfuscator"}.get(engine)
     executable = shutil.which(command_name) if command_name else None
     if not executable:
         return None, f"محرك {engine} غير مثبت؛ ثبّت الاعتماديات من requirements.txt."
