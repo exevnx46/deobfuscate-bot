@@ -1,0 +1,21 @@
+name: Python tests
+on:
+  push:
+    branches: ["main", "fix/**"]
+  pull_request:
+    branches: ["main"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r NoxRift-Deobfuscator-Bot/requirements.txt
+      - name: Compile Python files
+        run: python -m compileall -q NoxRift-Deobfuscator-Bot
+      - name: Run engine tests
+        working-directory: NoxRift-Deobfuscator-Bot
+        run: python -m unittest -v
