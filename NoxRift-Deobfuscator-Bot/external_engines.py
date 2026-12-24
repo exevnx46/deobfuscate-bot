@@ -38,7 +38,7 @@ async def _run_cli(command: list[str], timeout: int) -> tuple[int, str, str]:
         raise TimeoutError(f"انتهت مهلة المحرك بعد {timeout} ثانية.")
     if len(stdout) + len(stderr) > MAX_ENGINE_OUTPUT:
         raise ValueError("تجاوز سجل المحرك الحد المسموح.")
-    return proc.returncode or 0, stdout.decode("utf-8", "replace"), stderr.decode("utf-8", "replace")
+    return proc.returncode if proc.returncode is not None else 0, stdout.decode("utf-8", "replace"), stderr.decode("utf-8", "replace")
 
 
 async def run_engine(source: str, engine: str) -> tuple[str | None, str]:
