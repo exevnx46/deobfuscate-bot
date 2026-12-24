@@ -3,6 +3,7 @@
 تُثبّت هذه الإصدارات المثبتة (pinned) من مشروعين مفتوحي المصدر ومرخصين MIT:
 
 - **unprom**: يعالج Prometheus Lua ونسخاً متوافقة، بما فيها Vmify عندما يطابق البنية المدعومة.
+- **luraph-deobfuscator-updated**: يعالج بصمات محددة من Luraph وWeAreDevs/Prometheus. الإصدار Alpha ويدعم عائلات محدودة فقط؛ يحتاج Java 8+ لاستعادة Luraph إلى Lua، بينما مسار WeAreDevs لا يحتاج Java. لا يعني وجود كلمة Luraph دعماً لكل نسخة.
 - **wad-deobf**: يعالج بنية WeAreDevs WAD v1.0.0 المعروفة، ويعيد بناء أجزاء VM عندما يمكن إثبات تدفق التحكم.
 
 التثبيت:
@@ -19,6 +20,7 @@ python -m pip install -r requirements.txt
 
 ## التراخيص والمصادر
 
+- luraph-deobfuscator-updated — MIT: https://github.com/tonybolivar/luraph-deobfuscator-updated (v0.2.0)
 - unprom — MIT: https://github.com/yennylol/unprom
 - wad-deobf — MIT: https://github.com/AnnonyA/WAD-deobf
 
