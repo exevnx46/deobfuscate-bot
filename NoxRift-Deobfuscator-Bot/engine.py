@@ -69,7 +69,7 @@ def _decode_base64_assignments(source: str, lang: str) -> tuple[str, int]:
             if not decoded or any(ord(c) < 9 or 13 < ord(c) < 32 for c in decoded): return match.group(0)
             count += 1
             quote = match.group(4)
-            escaped = decoded.replace("\\\\", "\\\\\\\\").replace(quote, "\\\\" + quote).replace("\\n", "\\\\n").replace("\\r", "\\\\r")
+            escaped = decoded.replace("\\", "\\\\").replace(quote, "\\" + quote).replace("\n", "\\n").replace("\r", "\\r")
             return match.group(1) + match.group(2) + match.group(3) + quote + escaped + quote + match.group(6)
         except (binascii.Error, UnicodeDecodeError, ValueError): return match.group(0)
     return pattern.sub(replace, source), count
