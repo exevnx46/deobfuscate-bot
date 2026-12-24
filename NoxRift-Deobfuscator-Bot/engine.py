@@ -57,20 +57,22 @@ def _decode_base64_literals(source: str) -> tuple[str, int]:
 
 def _decode_base64_assignments(source: str, lang: str) -> tuple[str, int]:
     if lang not in ("Lua", "Luau"): return source, 0
-    pattern = re.compile(r"(?m)^(\s*(?:local\s+)?[A-Za-z_]\w*(?:base64|b64)[A-Za-z0-9_]*\s*=\s*)(['\"])([A-Za-z0-9+/]{8,}={0,2})\2(\s*(?:--[^\n]*)?)$", re.I)
+    pattern = re.compile(r"(?m)^(\s*(?:local\s+)?)([A-Za-z_]\w*)(\s*=\s*)(['\"])([A-Za-z0-9+/]{8,}={0,2})\4(\s*(?:--[^\n]*)?)$", re.I)
     count = 0
     def replace(match):
         nonlocal count
+        variable_name = match.group(2).lower()
+        if "base64" not in variable_name and "b64" not in variable_name:
+            return match.group(0)
         try:
-            decoded = base64.b64decode(match.group(3), validate=True).decode("utf-8")
+            decoded = base64.b64decode(match.group(5), validate=True).decode("utf-8")
             if not decoded or any(ord(c) < 9 or 13 < ord(c) < 32 for c in decoded): return match.group(0)
             count += 1
-            quote = match.group(2)
-            escaped = decoded.replace("\\", "\\\\").replace(quote, "\\" + quote).replace("\n", "\\n").replace("\r", "\\r")
-            return match.group(1) + quote + escaped + quote + match.group(4)
+            quote = match.group(4)
+            escaped = decoded.replace("\\\\", "\\\\\\\\").replace(quote, "\\\\" + quote).replace("\\n", "\\\\n").replace("\\r", "\\\\r")
+            return match.group(1) + match.group(2) + match.group(3) + quote + escaped + quote + match.group(6)
         except (binascii.Error, UnicodeDecodeError, ValueError): return match.group(0)
     return pattern.sub(replace, source), count
-
 
 def _decode_js_hex_escapes(source: str) -> tuple[str, int]:
     pattern = re.compile(r"(['\"])(?:\\.|(?!\1)[^\\])*?\1")
