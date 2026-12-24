@@ -4,3 +4,5 @@ aiohttp>=3.9.0,<4.0.0
 # Optional static deobfuscation engines (MIT; pinned upstream revisions)
 unprom @ git+https://github.com/yennylol/unprom.git@d37b9d97746160359fb68dbdbb5213317403e669
 wad-deobf @ git+https://github.com/AnnonyA/WAD-deobf.git@2b6c4abf16ace08f65bc73c64e83774477baba29
+# Supported Luraph and WeAreDevs fingerprints (MIT; pinned upstream release)
+luraph-deobfuscator-updated @ git+https://github.com/tonybolivar/luraph-deobfuscator-updated.git@150772edf1e77576f762d7ecee202f025155ab3b
